@@ -1,0 +1,24 @@
+{
+  "allow_cloud_private": false,
+  "_help": "One entry per model. kind openai = any OpenAI-compatible server; kind cli = a command that reads the prompt on stdin. where = local or cloud. Keys go in environment variables (api_key_env), never in this file. A cli agent must be run with all its tools switched off: it is fed your spoken words and notes.",
+  "models": [
+    {
+      "name": "local",
+      "where": "local",
+      "kind": "openai",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "model": "your-model-name",
+      "timeout": 1800
+    },
+    {
+      "name": "openrouter",
+      "where": "cloud",
+      "kind": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "qwen/qwen3.6-27b",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "timeout": 600
+    }
+  ],
+  "wire_model": "local"
+}

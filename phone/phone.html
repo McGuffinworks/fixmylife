@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="FML">
+<meta name="theme-color" content="#0f1318">
+<title>FixmylifeOS</title>
+<style>
+:root{--bg:#0f1318;--panel:#161c23;--line:#31404d;--text:#e6edf3;--dim:#93a4b5;--blue:#8ec5ff;--idle:#243044;--red:#9f2d22}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:19px/1.5 -apple-system,system-ui,sans-serif;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
+button,select,textarea,input{font:inherit;color:var(--text)}
+button{min-height:50px;border:1px solid var(--line);border-radius:12px;background:#1b222b;padding:8px 12px;font-weight:600}
+button:active{opacity:.7}
+#rec{width:100%;height:116px;border:0;border-radius:20px;background:var(--idle);font-size:24px;font-weight:700}
+#rec.on{background:var(--red)}
+#rec{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button.lit{background:var(--red);border-color:var(--red)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+#fill{height:100%;width:0;background:var(--blue)}
+.hint{color:var(--dim);font-size:16px;min-height:48px;margin:6px 0}
+textarea,select,input[type=text],input[type=password],input[type=time],#keyin{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.card.on{border-color:var(--blue)}
+.you{color:var(--blue);font-size:17px;white-space:pre-wrap}
+.ans{font-size:20px;margin-top:6px;white-space:pre-wrap}
+.dim{color:var(--dim);font-size:15px}
+.err{color:#ff8a80}
+.bar{display:flex;gap:10px;align-items:center;margin-top:8px}.bar input{flex:1;min-width:0}
+.bar button{min-width:56px}
+details{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+summary{font-weight:700}
+.pre{white-space:pre-wrap;font-size:17px;margin-top:8px}
+.hide{display:none}
+label{display:block;margin:10px 0 4px;color:var(--dim);font-size:15px}
+</style>
+</head>
+<body>
+
+<div id="keybox" class="card hide">
+  <b>Connect</b>
+  <div class="dim">Paste the key from your laptop (the part after ?t=).</div>
+  <input id="keyin" autocomplete="off" autocapitalize="off">
+  <div class="row"><button id="keysave">Save</button></div>
+</div>
+
+<div class="card" style="margin:0 0 12px">
+  <b>My one thing</b>
+  <div id="planinfo" class="ans"></div>
+  <div id="asking" class="row hide"><button id="did">✅ Done</button><button id="notyet">Not yet</button></div>
+  <input type="text" id="plantext" placeholder="When ___, I will ___" style="margin-top:8px">
+  <div class="row"><input type="time" id="plantime"><button id="planset">Ping me</button></div>
+  <div class="row"><button id="pingon" class="hide">Turn on pings</button><button id="pingtest" class="hide">Test ping</button></div>
+  <div id="pinghelp" class="dim"></div>
+</div>
+
+<button id="rec">Hold or tap to talk</button>
+<div id="recrow" class="row hide"><button id="check">Check words first</button><button id="cancel">✕ Cancel</button></div>
+<div class="meter"><div id="fill"></div></div>
+<div id="hint" class="hint"></div>
+<div class="row" style="margin:0 0 8px"><button id="callbtn">📞 Call: off</button><button id="stopvoice">⏹ Stop voice</button></div>
+<div class="row" style="margin:0 0 10px"><button id="pausebtn">⏱ Pause: 3.5 s</button><button id="langbtn">English</button></div>
+<div id="noMic" class="hide">
+  <div class="dim">The mic needs the https link. Or pick a recording:</div>
+  <input id="file" type="file" accept="audio/*">
+</div>
+
+<textarea id="txt" placeholder="Your words land here. Change them, then Send."></textarea>
+<div class="row">
+  <button id="send">Send</button><button id="clear">Clear</button><button id="copy">Copy</button><button id="speak">Speak</button><button id="retry" class="hide">↻ Retry</button>
+</div>
+
+<div id="answers"></div>
+
+<details id="memdet"><summary>🧠 My memory</summary>
+  <div class="row"><button id="remember">Remember what is new</button></div>
+  <div id="memory" class="pre"></div>
+</details>
+<details><summary>Today's rule</summary><div id="rule" class="pre"></div></details>
+<details><summary>More</summary>
+  <label for="model">Model</label><select id="model"></select>
+  <label for="lang">Language</label><select id="lang"><option value="en">English</option><option value="es">Español</option></select>
+  <label><input type="checkbox" id="aloud" checked> Read answers aloud</label>
+  <label for="take">Your take (for Talk back)</label><input type="text" id="take">
+  <div class="row"><button data-loop="talkback">Talk back</button><button data-loop="solve">Solve</button></div>
+  <div class="row"><button data-loop="morning">Morning rule</button><button data-loop="close">Close</button></div>
+</details>
+
+<p style="margin:24px 0 8px;font-size:12px;opacity:.7;text-align:center">Created by <a style="color:inherit" href="https://github.com/McGuffinworks" target="_blank" rel="noopener">McGuffin</a></p>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const qs = new URLSearchParams(location.search);
+let KEY = '';
+const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} } };
+if (qs.get('t')) store.set('fmlkey', qs.get('t'));
+KEY = store.get('fmlkey') || qs.get('t') || '';
+if (KEY) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/manifest.json?t=' + encodeURIComponent(KEY); document.head.appendChild(l); }
+
+const S = { items: [], cur: null, stage: '', t0: 0, note: '', noteUntil: 0, failed: null, rate: 1 };
+const SPEEDS = [1, 1.25, 1.5, 0.8];
+const A = new Audio();
+function note(text, secs = 7){ S.note = text; S.noteUntil = Date.now() + secs * 1000; show(); }
+
+async function api(path, opts = {}){
+  opts.headers = Object.assign({'X-Key': KEY}, opts.headers || {});
+  const r = await fetch(path, opts);
+  const d = await r.json().catch(() => ({error: 'bad reply'}));
+  if (r.status === 401) { $('keybox').classList.remove('hide'); throw new Error('Key missing or wrong'); }
+  if (!r.ok) throw new Error(d.error || ('error ' + r.status));
+  return d;
+}
+const post = (path, body) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+const model = () => $('model').value || 'local';
+
+// iPhone only lets a page make sound after a tap: play a tiny silence on the first one, then reuse this one player.
+let unlocked = false;
+function unlock(){
+  if (unlocked) return;
+  unlocked = true;
+  const n = 800, b = new DataView(new ArrayBuffer(44 + n));
+  const put = (at, s) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+  put(0, 'RIFF'); b.setUint32(4, 36 + n, true); put(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true);
+  b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true);
+  b.setUint16(34, 8, true); put(36, 'data'); b.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+  A.src = URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
+  A.play().catch(() => { unlocked = false; });
+}
+
+// ---- touch rules and the hands-free listener (tests/phone_logic.js runs this block on its own)
+// <logic>
+const HOLD_MS = 400;
+function pressEnd(heldMs, slidAway){ return slidAway ? 'cancel' : heldMs < HOLD_MS ? 'tap' : 'send'; }
+function newVad(now){ return {started: now, floor: null, loud: 0, spoke: false, quietAt: 0}; }
+function vadStep(v, level, now, pauseMs){          // level: loudness 0..128, called about 10 times a second
+  v.floor = v.floor === null ? Math.min(level, 3) : Math.min(level, v.floor + 0.05);
+  const voice = level > v.floor * 2 + 3;
+  v.loud = voice ? v.loud + 1 : 0;
+  if (v.loud >= 3 || (v.spoke && voice)) { v.spoke = true; v.quietAt = 0; }
+  else if (v.spoke && !v.quietAt) v.quietAt = now;
+  if (v.spoke && ((v.quietAt && now - v.quietAt > pauseMs) || now - v.started > 120000)) return 'send';
+  if (!v.spoke && now - v.started > 30000) return 'again';
+  return v.spoke ? 'speaking' : 'wait';
+}
+// </logic>
+
+// ---- recording. ONE audio engine for the meter, reused (a new one per take is what jammed the laptop pad).
+let rec = null, chunks = [], ctx = null, analyser = null, source = null, meterTimer = 0;
+let press = null, opening = false, call = null;
+const PAUSES = [1500, 3500, 5000, 8000];
+let pauseMs = PAUSES.includes(+store.get('fmlpause')) ? +store.get('fmlpause') : 3500;
+const recording = () => rec && rec.state === 'recording';
+function wake(){                                    // the iPhone only starts the engine after a finger tap
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!ctx) { ctx = new C(); analyser = ctx.createAnalyser(); analyser.fftSize = 512; }
+    ctx.resume();
+  } catch (e) {}
+}
+function startMeter(stream){
+  try {
+    wake();
+    source = ctx.createMediaStreamSource(stream); source.connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    meterTimer = setInterval(() => {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0; for (const v of buf) sum += (v - 128) * (v - 128);
+      const level = Math.sqrt(sum / buf.length);
+      $('fill').style.width = Math.min(100, level * 4) + '%';
+      if (!call || !recording()) return;
+      const next = vadStep(call.vad, level, Date.now(), pauseMs);
+      if (next === 'send') stopTake('call');
+      else if (next === 'again') stopTake('again');
+    }, 100);
+  } catch (e) {}
+}
+function stopMeter(){ clearInterval(meterTimer); if (source) { source.disconnect(); source = null; } if (ctx) ctx.suspend(); $('fill').style.width = '0'; }
+async function startTake(){
+  if (recording() || opening) return false;
+  A.pause(); opening = true; show();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (e) { opening = false; note('The mic is not allowed: ' + e.message, 15); return false; }
+  chunks = [];
+  const r = rec = new MediaRecorder(stream);
+  r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  r.onstop = () => {
+    stopMeter(); stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(chunks, {type: r.mimeType || 'audio/mp4'});
+    if (r.then === 'drop') note('Cancelled. Nothing was sent.', 4);
+    else if (r.then === 'again') listen();
+    else if (r.then === 'call') callTurn(blob);
+    else transcribe(blob, r.then);
+  };
+  r.start(); opening = false; S.t0 = Date.now(); S.noteUntil = 0; startMeter(stream); show();
+  return true;
+}
+function stopTake(then){ if (recording()) { rec.then = then; rec.stop(); } press = null; show(); }
+
+// words from a recording; '' when there are none (a failed take is kept for Retry)
+async function hearWords(blob){
+  S.stage = 'transcribing'; show();
+  let text = '';
+  try {
+    const d = await api('/api/hear?lang=' + $('lang').value, {method: 'POST', body: blob});
+    S.failed = null; text = d.text || '';
+    if (!text) note(d.note || 'No speech heard.');
+  } catch (e) { S.failed = blob; note(e.message, 15); }
+  S.stage = ''; $('retry').classList.toggle('hide', !S.failed); show();
+  return text;
+}
+async function transcribe(blob, then){
+  const text = await hearWords(blob);
+  if (!text) return;
+  if (then === 'send') return sendText(text);
+  $('txt').value = ($('txt').value.trim() ? $('txt').value.trim() + ' ' : '') + text;
+  store.set('fmldraft', $('txt').value);
+  note('Your words are in the box. Change them, then press Send.', 12);
+}
+
+// ---- call: talk, pause, it sends, it answers out loud, it listens again
+async function listen(){
+  if (!call) return;
+  call.vad = newVad(Date.now());
+  if (!await startTake() && call && !recording()) hangUp();
+}
+const voiceDone = () => new Promise(done => { const t = setInterval(() => { if (A.paused || A.ended) { clearInterval(t); done(); } }, 300); });
+async function callTurn(blob){
+  const text = await hearWords(blob);
+  if (call && text) await sendText(text);
+  await voiceDone();
+  if (call) listen();
+}
+function hangUp(){
+  if (!call) return;
+  const spoke = call.vad && call.vad.spoke;
+  if (call.lock) call.lock.release().catch(() => {});
+  call = null;
+  stopTake(spoke ? 'box' : 'drop');                 // words already said are not lost
+  paintCall(); show();
+}
+function toggleCall(){
+  unlock(); wake();
+  if (call) return hangUp();
+  if (recording()) stopTake('box');
+  call = {vad: newVad(Date.now())};
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (call) call.lock = l; }).catch(() => {});
+  paintCall(); listen();
+}
+function paintCall(){ $('callbtn').textContent = '📞 Call: ' + (call ? 'ON (tap to hang up)' : 'off'); $('callbtn').classList.toggle('lit', !!call); }
+
+// ---- the big button: hold = talk, let go = send. Tap = talk, tap again = send. Slide up = cancel.
+function bigDown(e){
+  e.preventDefault();
+  if (call) { if (call.vad.spoke) stopTake('call'); return; }
+  if (recording()) { stopTake('send'); return; }
+  if (opening) return;
+  press = {at: Date.now(), y: e.clientY, away: false};
+  try { $('rec').setPointerCapture(e.pointerId); } catch (x) {}
+  startTake();
+}
+function bigMove(e){ if (press) { press.away = press.y - e.clientY > 70; show(); } }
+function bigUp(){
+  unlock(); wake();
+  if (!press) return;
+  const how = pressEnd(Date.now() - press.at, press.away);
+  press = null;
+  // not recording yet (the iPhone was asking for the mic): stay in tap mode, never send by surprise
+  if (recording() && how === 'send') stopTake('send');
+  else if (recording() && how === 'cancel') stopTake('drop');
+  show();
+}
+
+// ---- send and answer
+async function waitJob(id){
+  for (;;) {
+    const j = await api('/api/job/' + id);
+    if (j.state !== 'running') return j;
+    await new Promise(z => setTimeout(z, 2000));
+  }
+}
+function send(){
+  unlock();
+  const text = $('txt').value.trim();
+  if (!text) { note('Talk or write first.'); return; }
+  $('txt').value = ''; store.set('fmldraft', '');
+  return sendText(text);
+}
+async function sendText(text){
+  const item = {you: text, answer: '', wait: true};
+  S.items.unshift(item); render();
+  let job;
+  try { job = await post('/api/say', {text, model: model()}); }
+  catch (e) {                                       // put the words back so nothing is lost
+    S.items.shift(); $('txt').value = ($('txt').value.trim() ? $('txt').value.trim() + ' ' : '') + text;
+    store.set('fmldraft', $('txt').value); render(); note('Not sent: ' + e.message, 15); return;
+  }
+  await finish(item, job);
+}
+async function finish(item, job){
+  S.stage = 'thinking'; show();
+  try {
+    const j = await waitJob(job.id);
+    if (j.state === 'done') item.answer = j.answer; else item.err = j.answer;
+  } catch (e) { item.err = e.message; }
+  item.wait = false; S.stage = ''; render(); show();
+  loadSide();
+  if (item.answer && $('aloud').checked) await play(item);
+}
+async function runLoop(loop){
+  unlock();
+  const text = $('txt').value.trim();
+  if (loop === 'talkback' && !text) { note('Write or say the idea first.'); return; }
+  const item = {you: loop + (text ? ': ' + text : ''), answer: '', wait: true};
+  try {
+    const job = await post('/api/ask', {loop, model: model(), text, take: $('take').value});
+    S.items.unshift(item); render();
+    await finish(item, job);
+  } catch (e) { note(e.message, 15); }
+}
+
+// ---- the voice of each answer
+async function play(item){
+  unlock();
+  if (S.cur === item) { if (A.paused) A.play(); else A.pause(); return; }
+  if (!item.url) {
+    if (item.making) return;
+    item.making = true; render();
+    try {
+      const r = await fetch('/api/mp3', {method: 'POST', headers: {'X-Key': KEY, 'Content-Type': 'application/json'},
+                                         body: JSON.stringify({text: item.answer, lang: $('lang').value})});
+      if (!r.ok) throw new Error('voice error ' + r.status);
+      item.url = URL.createObjectURL(await r.blob());
+    } catch (e) { note('Could not make the voice: ' + e.message, 12); }
+    item.making = false;
+    if (!item.url) { render(); return; }
+  }
+  if (recording()) { render(); return; }           // do not talk into your own recording
+  S.cur = item; A.src = item.url; A.playbackRate = S.rate;
+  render();
+  A.play().catch(() => note('Tap ▶ to hear it.'));
+}
+function render(){
+  $('answers').innerHTML = S.items.map((x, i) => {
+    const on = S.cur === x;
+    return `<div class="card${on ? ' on' : ''}"><div class="you">${esc(x.you)}</div>` +
+      (x.wait ? '<div class="dim">Thinking…</div>' : '') +
+      (x.err ? `<div class="err">${esc(x.err)}</div>` : '') +
+      (x.answer ? `<div class="ans">${esc(x.answer)}</div>
+        <div class="bar"><button data-act="play" data-i="${i}">${x.making ? '…' : on && !A.paused ? '⏸' : '▶'}</button>
+          <input type="range" min="0" max="1000" value="0" data-i="${i}" ${on ? 'id="pos"' : ''}><span class="dim" ${on ? 'id="time"' : ''}></span></div>
+        <div class="row"><button data-act="back" data-i="${i}">−5s</button><button data-act="fwd" data-i="${i}">+5s</button><button data-act="speed" data-i="${i}">${S.rate}×</button></div>` : '') +
+      '</div>';
+  }).join('');
+  tickPlayer();
+}
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function tickPlayer(){
+  const bar = $('pos'), t = $('time');
+  if (!bar || !isFinite(A.duration) || !A.duration) return;
+  bar.value = Math.round(A.currentTime / A.duration * 1000);
+  if (t) t.textContent = clock(A.currentTime) + ' / ' + clock(A.duration);
+}
+A.ontimeupdate = tickPlayer;
+A.onplay = A.onpause = A.onended = () => { if (S.cur) render(); };
+$('answers').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const item = S.items[+b.dataset.i], act = b.dataset.act;
+  if (act === 'play') play(item);
+  else if (act === 'speed') { S.rate = SPEEDS[(SPEEDS.indexOf(S.rate) + 1) % SPEEDS.length]; A.playbackRate = S.rate; render(); }
+  else if (S.cur === item) A.currentTime = Math.max(0, A.currentTime + (act === 'back' ? -5 : 5));
+});
+$('answers').addEventListener('input', e => {
+  if (e.target.type === 'range' && S.cur === S.items[+e.target.dataset.i] && A.duration) A.currentTime = e.target.value / 1000 * A.duration;
+});
+
+// ---- what is happening now
+function show(){
+  let b = 'Hold or tap to talk', h = 'Hold: let go to send. Tap: talk, then tap again to send.', red = false;
+  if (recording() && call) { b = call.vad.spoke ? 'Listening… pause to send' : '📞 Your turn, just talk'; h = 'Call is on. Tap the big button to send now.'; red = true; }
+  else if (recording() && press && Date.now() - press.at >= HOLD_MS) { b = press.away ? 'Let go to CANCEL' : 'Let go to SEND'; h = 'Slide your finger up to cancel.'; red = true; }
+  else if (recording()) { b = 'Tap to SEND · ' + Math.floor((Date.now() - S.t0) / 1000) + ' s'; h = 'Listening.'; red = true; }
+  else if (opening) { b = 'Opening the mic…'; h = ''; }
+  else if (S.stage === 'transcribing') { b = 'Transcribing…'; h = 'The laptop is turning your voice into words.'; }
+  else if (S.stage === 'thinking') { b = 'Thinking…'; h = model() + ' is writing the answer.'; }
+  else if (call) { b = '📞 Answering…'; h = 'It listens again when the voice stops.'; }
+  if (!recording() && Date.now() < S.noteUntil) h = S.note;
+  $('rec').textContent = b; $('rec').classList.toggle('on', red); $('hint').textContent = h;
+  $('recrow').classList.toggle('hide', !(recording() && !call && !press));
+}
+
+// ---- memory, rule, models
+const noteHtml = text => esc(text).replace(/^#+ +(.*)$/gm, '<b>$1</b>').replace(/^- /gm, '• ');
+async function loadSide(){
+  try { const d = await api('/api/history'); $('memory').innerHTML = noteHtml(d.memory || 'Nothing yet.'); return d; }
+  catch (e) { note(e.message, 15); }
+  finally { try { const t = await api('/api/today'); $('rule').textContent = t.morning ? t.morning.text : 'No rule yet.'; } catch (e) {} }
+}
+async function remember(){
+  const b = $('remember'); b.disabled = true; note('Reading what is new… about a minute.', 60);
+  try { const j = await waitJob((await post('/api/ask', {loop: 'memory', model: model()})).id); note(j.answer, 12); await loadSide(); }
+  catch (e) { note(e.message, 15); }
+  b.disabled = false;
+}
+async function loadModels(){
+  try {
+    const ms = await api('/api/models');
+    $('model').innerHTML = ms.map(m => `<option value="${esc(m.name)}">${esc(m.name)} (${esc(m.where)})</option>`).join('');
+    $('model').value = store.get('fmlmodel') || 'local';
+  } catch (e) {}
+}
+
+// ---- my one thing and its pings
+let VAPID = '';
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+const hhmm = iso => new Date(iso).toLocaleTimeString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'});
+const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function loadPlan(msg){
+  try {
+    const d = await api('/api/plan');
+    VAPID = d.key;
+    const p = d.plan, open = p && !['done', 'not yet'].includes(p.state);
+    $('planinfo').textContent = !p ? '' : p.state === 'waiting' ? 'Ping ' + hhmm(p.at) + ': ' + p.text
+      : p.state === 'done' ? 'Done: ' + p.text : p.state === 'not yet' ? 'Not yet: ' + p.text : 'Did you do it? ' + p.text;
+    $('asking').classList.toggle('hide', !open);
+    let on = false;
+    if (canPush() && Notification.permission === 'granted') {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) reg.update().catch(() => {});
+      const sub = reg && await reg.pushManager.getSubscription();
+      if (sub) { on = true; await post('/api/push/subscribe', {subscription: sub.toJSON()}); }
+    }
+    $('pingon').classList.toggle('hide', on || !canPush());
+    $('pingtest').classList.toggle('hide', !on);
+    $('pinghelp').textContent = msg || (on ? '' : canPush() ? 'Pings are off.' : 'For pings: tap Share, then Add to Home Screen. Open the app from the new icon.');
+  } catch (e) { $('pinghelp').textContent = e.message; }
+}
+async function pingOn(){
+  try {
+    if (await Notification.requestPermission() !== 'granted') return loadPlan('Pings are blocked. Allow them in the iPhone Settings.');
+    await navigator.serviceWorker.register('/sw.js');
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bytes(VAPID)});
+    await post('/api/push/subscribe', {subscription: sub.toJSON()});
+    loadPlan('Pings are on. Press Test ping.');
+  } catch (e) { $('pinghelp').textContent = 'Could not turn pings on: ' + e.message; }
+}
+async function planDo(path, body, msg){
+  try { const d = await post(path, body); loadPlan(typeof msg === 'function' ? msg(d) : msg); if (path === '/api/plan/answer') loadSide(); }
+  catch (e) { $('pinghelp').textContent = e.message; }
+}
+$('pingon').addEventListener('click', pingOn);
+$('pingtest').addEventListener('click', () => planDo('/api/plan/test', {}, d => d.sent ? 'Sent. Close the app and look.' : 'It did not get through.'));
+$('planset').addEventListener('click', () => planDo('/api/plan', {text: $('plantext').value, at: $('plantime').value}, d => d.phones ? 'Saved.' : 'Saved, but pings are not on yet, so nothing will buzz.'));
+$('did').addEventListener('click', () => planDo('/api/plan/answer', {done: true}, 'Nice. Saved.'));
+$('notyet').addEventListener('click', () => planDo('/api/plan/answer', {done: false}, 'Saved. That is useful to know.'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY) loadPlan(); });
+
+$('rec').addEventListener('pointerdown', bigDown);
+$('rec').addEventListener('pointermove', bigMove);
+$('rec').addEventListener('pointerup', bigUp);
+$('rec').addEventListener('pointercancel', () => { press = null; show(); });    // keep recording, tap mode
+$('rec').addEventListener('contextmenu', e => e.preventDefault());
+$('check').addEventListener('click', () => stopTake('box'));
+$('cancel').addEventListener('click', () => stopTake('drop'));
+$('callbtn').addEventListener('click', toggleCall);
+$('stopvoice').addEventListener('click', () => A.pause());
+$('speak').addEventListener('click', () => {
+  const text = $('txt').value.trim() || (S.items[0] || {}).answer;
+  if (text) play({answer: text}); else note('Nothing to read yet.', 4);
+});
+const paintPause = () => { $('pausebtn').textContent = '⏱ Pause: ' + pauseMs / 1000 + ' s'; };
+$('pausebtn').addEventListener('click', () => { pauseMs = PAUSES[(PAUSES.indexOf(pauseMs) + 1) % PAUSES.length]; store.set('fmlpause', pauseMs); paintPause(); });
+const paintLang = () => { $('langbtn').textContent = $('lang').value === 'es' ? 'Español' : 'English'; };
+$('langbtn').addEventListener('click', () => { $('lang').value = $('lang').value === 'es' ? 'en' : 'es'; store.set('fmllang', $('lang').value); paintLang(); });
+$('lang').addEventListener('change', () => { store.set('fmllang', $('lang').value); paintLang(); });
+$('lang').value = store.get('fmllang') || 'en';
+paintPause(); paintLang();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hangUp(); stopTake('box'); } });   // never listen unseen
+$('send').addEventListener('click', send);
+$('clear').addEventListener('click', () => { $('txt').value = ''; store.set('fmldraft', ''); });
+$('copy').addEventListener('click', () => navigator.clipboard.writeText($('txt').value || (S.items[0] || {}).answer || '').then(() => note('Copied.', 3), () => note('Could not copy.')));
+$('retry').addEventListener('click', () => S.failed && transcribe(S.failed, 'box'));
+$('remember').addEventListener('click', remember);
+$('txt').addEventListener('input', () => store.set('fmldraft', $('txt').value));
+$('model').addEventListener('change', () => store.set('fmlmodel', $('model').value));
+$('file').addEventListener('change', e => { if (e.target.files[0]) transcribe(e.target.files[0], 'box'); e.target.value = ''; });
+$('keysave').addEventListener('click', () => { const k = $('keyin').value.trim(); if (!k) return; store.set('fmlkey', k); KEY = k; $('keybox').classList.add('hide'); boot(); });
+document.querySelectorAll('[data-loop]').forEach(b => b.addEventListener('click', () => runLoop(b.dataset.loop)));
+
+async function boot(){
+  if (!KEY) { $('keybox').classList.remove('hide'); return; }
+  if (qs.get('t')) history.replaceState(null, '', location.pathname);
+  if (!(window.isSecureContext && navigator.mediaDevices && window.MediaRecorder)) { $('rec').classList.add('hide'); $('callbtn').classList.add('hide'); $('noMic').classList.remove('hide'); }
+  $('txt').value = store.get('fmldraft') || '';
+  show(); setInterval(show, 250);
+  loadPlan();
+  await loadModels();
+  const d = await loadSide();
+  if (d) { S.items = d.said.map(x => ({you: x.text, answer: x.answer})); render(); }
+}
+boot();
+</script>
+</body>
+</html>

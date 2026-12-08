@@ -1,0 +1,48 @@
+# FixmyLife
+
+A small helper for changing one thing in your life. **Early test version.**
+
+You pick one thing and a time. Your phone pings you. You answer *Done* or *Not yet*.
+You can talk or type to it, and it keeps a short memory in plain text files you can read and edit.
+
+Your notes live on your own computer, in an [Obsidian](https://obsidian.md) vault (a folder of text files).
+
+## What you need
+
+- Linux (tested on one laptop only)
+- Python 3, plus `python3-cryptography` for pings
+- A model: any OpenAI-compatible server, on your computer or with your own API key
+- For voice only: a local speech server on port 8101 with `/api/hear` (speech to text) and `/api/mp3` (read aloud). [Speech Pad](https://github.com/McGuffinworks/speech-pad) has both
+- For the phone: an `https` address to your computer that only you can reach, such as a private VPN
+
+## Start
+
+1. Put your model in `loops/models.json`.
+2. Copy `starter-vault/` somewhere private and fill in `Wiki/me.md`. That copy is your vault.
+3. `python3 tools/fml_phone.py --vault "/path/to/your/vault"`
+4. Open the link it prints. On an iPhone use the `https` address, then Share, then Add to Home Screen.
+
+Try it with a made-up person first: `python3 demo/demo.py`
+
+## Privacy and safety
+
+- Your memos are **not** sent to a cloud model unless you switch that on.
+- Pings travel through your phone maker's push service. The message is encrypted.
+- The link holds a secret key. Do not share it. Never open port 8120 to the internet.
+- It is **not** therapy or medical advice. In a crisis, contact a person or a local crisis line.
+
+## Not done yet
+
+- Pings do not repeat daily.
+- Nothing records whether an experiment worked over weeks.
+- No setup script.
+
+## Tests
+
+`python3 -m unittest discover tests`
+
+## Credit and licence
+
+Created and designed by **McGuffin**, built with AI assistance. `FINGERPRINT.txt` lets the creator prove it.
+
+Copyright © 2026 McGuffin. Licensed under the [GNU AGPL v3](LICENSE) or later. Additional term under section 7(b): copies and modified versions must keep the notice "Created by McGuffin" visible in the app.

@@ -1,0 +1,6 @@
+phone/audio/
+demo/shots/
+__pycache__/
+*.log
+*.bak*
+.venv*/

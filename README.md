@@ -1,8 +1,10 @@
 # FixmyLife
 
-A small helper for changing one thing in your life. **Early test version.**
+Change your life gradually, one thing at a time, so that the change lasts. **Early test version.**
 
-You pick one thing and a time. Your phone pings you. You answer *Done* or *Not yet*.
+It is not only for changing one thing. The aim is to make behavioural change permanent over time, one small step after another.
+
+Each step works like this: you pick one thing and a time. Your phone pings you. You answer *Done* or *Not yet*.
 You can talk or type to it, and it keeps a short memory in plain text files you can read and edit.
 
 Your notes live on your own computer, in an [Obsidian](https://obsidian.md) vault (a folder of text files).

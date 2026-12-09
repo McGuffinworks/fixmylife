@@ -23,12 +23,12 @@ LM Studio safety: with "require_loaded": true, the runner refuses if the model i
 Every run is logged to <vault>/AI/runs/runs.csv: when, loop, model, where, seconds, ok, output.
 That log is how we find the right combination of models per loop.
 """
-import tempfile, argparse, csv, datetime as dt, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+import tempfile, argparse, csv, datetime as dt, json, os, re, shutil, subprocess, sys, time, urllib.request, urllib.error
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-CONF = ROOT / "loops"
+CONF = Path(os.environ.get("FIXMYLIFE_LOOPS") or ROOT / "loops")      # your own models.json can live elsewhere
 DEFAULT_VAULT = Path.home() / "Documents" / "Obsidian Vault"
 PRIVATE_DIRS = ("Inbox", "Daily")
 WORD_CAP = 3000                                      # words per input file sent to a model
@@ -105,7 +105,7 @@ def check_model(m):
             _auth(m)
     elif m["kind"] == "cli":
         exe = m["command"][0]
-        if not any((Path(p) / exe).exists() for p in os.environ.get("PATH", "").split(os.pathsep)):
+        if not shutil.which(exe):
             raise ModelError(f"model {m['name']}: command '{exe}' not found")
     else:
         raise ModelError(f"model {m['name']}: unknown kind {m['kind']}")
@@ -128,8 +128,8 @@ def ask(m, system, prompt):
     else:
         neutral = Path(tempfile.gettempdir()) / "fml-cli-empty"   # empty folder: the agent must not read project files
         neutral.mkdir(exist_ok=True)
-        r = subprocess.run(m["command"], input=system + "\n\n" + prompt, capture_output=True,
-                           text=True, timeout=m.get("timeout", 900), cwd=str(neutral))
+        r = subprocess.run([shutil.which(m["command"][0]) or m["command"][0]] + m["command"][1:], input=system + "\n\n" + prompt, capture_output=True,
+                           text=True, encoding="utf-8", timeout=m.get("timeout", 900), cwd=str(neutral))
         if r.returncode != 0:
             raise ModelError(f"{m['name']}: exit {r.returncode}: {r.stderr[:300]}")
         text = r.stdout
@@ -484,7 +484,7 @@ def main(argv=None):
     allow_cloud = a.allow_cloud_private or bool(load_json(CONF / "models.json").get("allow_cloud_private", False))
     if private and m["where"] == "cloud" and not allow_cloud:
         raise SystemExit(f"'{a.loop}' reads your memos/day notes (private). {m['name']} is a cloud model. "
-                         "Use a local model, or add --allow-cloud-private if you choose to.")
+                         "Use a local model, or set \"allow_cloud_private\": true in loops/models.json if you choose to.")
     if a.loop == "talkback" and not (a.note or a.text):
         raise SystemExit("talkback needs --note \"path/in/vault.md\" or --text \"the idea\" (and --take \"your view\")")
     if a.loop == "connect" and not a.notes:

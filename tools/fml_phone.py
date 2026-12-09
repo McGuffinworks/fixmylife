@@ -152,7 +152,7 @@ class App:
 
     def models(self):
         try:
-            data = json.loads((ROOT / "loops" / "models.json").read_text(encoding="utf-8"))
+            data = json.loads((Path(os.environ.get("FIXMYLIFE_LOOPS") or ROOT / "loops") / "models.json").read_text(encoding="utf-8"))
             return [{"name": m["name"], "where": m["where"]} for m in data["models"]]
         except Exception as e:
             return [{"name": f"error: {e}", "where": "?"}]
@@ -161,7 +161,7 @@ class App:
     def run_loop(self, loop, model, text="", take="", allow_private=False):
         if loop not in {"talkback", "solve", "morning", "close", "reply", "memory"}:
             raise ValueError("unknown loop")
-        cmd = [sys.executable, "-I", str(FML), "--vault", str(self.vault), "run", loop, "--model", model]
+        cmd = [sys.executable, "-I", "-X", "utf8", str(FML), "--vault", str(self.vault), "run", loop, "--model", model]
         if loop == "talkback":
             if not text.strip():
                 raise ValueError("write or say the idea first")
@@ -181,7 +181,7 @@ class App:
 
         def work():
             try:
-                r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+                r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
                 out = (r.stdout or "").strip() if r.returncode == 0 else ((r.stderr or r.stdout or "").strip() or f"exit {r.returncode}")
                 state = "done" if r.returncode == 0 else "error"
                 out = re.sub(r"\n\n-> .*$", "", out, flags=re.S).strip()

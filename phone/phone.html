@@ -415,6 +415,7 @@ async function loadModels(){
     const ms = await api('/api/models');
     $('model').innerHTML = ms.map(m => `<option value="${esc(m.name)}">${esc(m.name)} (${esc(m.where)})</option>`).join('');
     $('model').value = store.get('fmlmodel') || 'local';
+    if ($('model').selectedIndex < 0) $('model').selectedIndex = 0;
   } catch (e) {}
 }
 

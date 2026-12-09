@@ -1,4 +1,5 @@
 """Pings: one plan, one reminder, one smaller nudge, then stop. No real push service is called."""
+import os
 import base64, datetime as dt, importlib.util, json, tempfile, unittest
 from pathlib import Path
 
@@ -33,7 +34,8 @@ class Encryption(unittest.TestCase):
         claims = json.loads(b(c))
         self.assertEqual(claims["aud"], "https://web.push.apple.com")
         self.assertEqual(claims["sub"], "mailto:fixmylife@example.com")
-        self.assertEqual(oct((pings.dir / "vapid.pem").stat().st_mode & 0o777), "0o600")
+        if os.name != "nt":                    # Windows has no owner-only file mode
+            self.assertEqual(oct((pings.dir / "vapid.pem").stat().st_mode & 0o777), "0o600")
 
 
 class Plan(unittest.TestCase):

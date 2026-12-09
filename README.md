@@ -7,9 +7,27 @@ You can talk or type to it, and it keeps a short memory in plain text files you 
 
 Your notes live on your own computer, in an [Obsidian](https://obsidian.md) vault (a folder of text files).
 
+## The idea and the design
+
+[![FixmyLife slides](presentation/slides/s-01.png)](PRESENTATION.md)
+
+**[Read the presentation](PRESENTATION.md)** (19 slides, 3 minutes) · [Slides PDF](presentation/slides.pdf) · [One page PDF](presentation/one-page.pdf)
+
+## Set it up
+
+Install Python 3.10 or newer, then:
+
+- **Windows:** double-click `start-windows.bat`
+- **Mac:** double-click `start-mac.command` (if macOS blocks it: System Settings, Privacy & Security, Open Anyway)
+- **Linux:** `python3 start.py`
+
+It asks before installing anything. For your model, phone and voice, open this folder in an AI coding agent and paste:
+
+> Read SETUP-WITH-AI.md and set up FixmyLife on my computer. Ask me before you download, install or switch anything on.
+
 ## What you need
 
-- Linux (tested on one laptop only)
+- Linux (tested on one laptop). macOS and Windows have not been tried on a real computer yet
 - Python 3, plus `python3-cryptography` for pings
 - A model: any OpenAI-compatible server, on your computer or with your own API key
 - For voice only: a local speech server on port 8101 with `/api/hear` (speech to text) and `/api/mp3` (read aloud). [Speech Pad](https://github.com/McGuffinworks/speech-pad) has both
@@ -26,7 +44,9 @@ Try it with a made-up person first: `python3 demo/demo.py`
 
 ## Privacy and safety
 
-- Your memos are **not** sent to a cloud model unless you switch that on.
+- Your memos are **not** sent to a cloud model unless you switch that on. To use a cloud model, set
+  `"allow_cloud_private": true` in `loops/models.json`. Your words then leave your computer.
+- Pings work with no model at all.
 - Pings travel through your phone maker's push service. The message is encrypted.
 - The link holds a secret key. Do not share it. Never open port 8120 to the internet.
 - It is **not** therapy or medical advice. In a crisis, contact a person or a local crisis line.
@@ -35,7 +55,7 @@ Try it with a made-up person first: `python3 demo/demo.py`
 
 - Pings do not repeat daily.
 - Nothing records whether an experiment worked over weeks.
-- No setup script.
+- No installer: an AI agent sets it up.
 
 ## Tests
 

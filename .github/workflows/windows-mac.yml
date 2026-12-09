@@ -1,0 +1,21 @@
+name: Windows and Mac check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: first use, with the real start script
+        run: python ci/first_message.py
+      - run: pip install cryptography
+      - run: python -m unittest discover tests

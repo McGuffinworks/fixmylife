@@ -6,6 +6,7 @@ You pick one thing and a time. Your phone pings you. You answer *Done* or *Not y
 You can talk or type to it, and it keeps a short memory in plain text files you can read and edit.
 
 Your notes live on your own computer, in an [Obsidian](https://obsidian.md) vault (a folder of text files).
+**FixmyLife works best with Obsidian.** Install it (free for personal use) and open your vault with it, so you can read, search and edit what the app remembers. The app itself only needs the plain text files, but without Obsidian you lose the easy way to see and fix your own notes.
 
 ## The idea and the design
 
@@ -28,6 +29,7 @@ It asks before installing anything. For your model, phone and voice, open this f
 ## What you need
 
 - Linux (tested on one laptop). macOS and Windows have not been tried on a real computer yet
+- [Obsidian](https://obsidian.md) to open your vault (recommended: this is how you read and edit your notes)
 - Python 3, plus `python3-cryptography` for pings
 - A model: any OpenAI-compatible server, on your computer or with your own API key
 - For voice only: a local speech server on port 8101 with `/api/hear` (speech to text) and `/api/mp3` (read aloud). [Speech Pad](https://github.com/McGuffinworks/speech-pad) has both

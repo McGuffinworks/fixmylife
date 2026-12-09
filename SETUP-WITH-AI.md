@@ -91,7 +91,7 @@ Pings work with no model at all.
 ## 4. Vault
 
 Copy `starter-vault/` to a private place outside this folder. The user fills in `Wiki/me.md` in their own words.
-Obsidian is optional: the vault is just text files.
+Obsidian is strongly recommended: it is how the user reads and edits their own notes. Ask before installing it. The app still runs without it because the vault is just text files.
 
 ## 5. Start and prove it
 
